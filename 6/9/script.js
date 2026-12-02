@@ -74,6 +74,7 @@ document.getElementsByTagName("button")[0].addEventListener("click", (event) => 
             x = x_offset_left;
             spd_x = -spd_x;
         }
+
         y += spd_y;
         if (y > y_max) {
             y = y_max;
@@ -82,6 +83,7 @@ document.getElementsByTagName("button")[0].addEventListener("click", (event) => 
             y = y_offset_left;
             spd_y = -spd_y;
         }
+
         update_pos();
     }, 10);
 })

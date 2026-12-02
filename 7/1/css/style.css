@@ -1,0 +1,177 @@
+/* Just some easy-to-change vars SO THIS FUCKING WEBSITE STARTS WORKING OMG PLEEEEEEASE YOU'RE SO UGLY */
+/* Upd: I made it work... Yaayy... I felt so misarable for 3 hours of my life holy */
+:root {
+  --header: #FFB273;
+  --top_main: #7C71D8;
+  --lower_main: #EAD8C1;
+  --footer: #B7F46E;
+  --text: #2a2a2a;
+
+  --border: 2px solid var(--text);
+  --radius: 4px;
+  --gap: clamp(0.75rem, 2.5vw, 2rem);
+  --pad: clamp(0.75rem, 3vw, 3rem);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { height: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;        /* footer sticks to bottom */
+  background: var(--lower_main);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+}
+
+ul { margin: 0; padding: 0; list-style: none; }
+
+a:focus-visible, button:focus-visible, .slider-track:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+  padding: 0.75rem var(--pad);
+  background: var(--header);
+  border-bottom: var(--border);
+}
+
+.nav-list { display: flex; align-items: center; gap: var(--gap); }
+.nav-list a { display: block; padding: 0.6rem 0.25rem; }
+
+main {
+  flex: 1;                        /* nom-nom the leftover height */
+  display: flex;
+  flex-direction: column;
+}
+
+.banner {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--gap);
+  padding: var(--pad);
+  background: var(--top_main);
+  border-bottom: var(--border);
+}
+
+.tile {
+  aspect-ratio: 1;
+  border: var(--border);
+  border-radius: var(--radius);
+}
+
+.articles {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr;
+  align-content: start;
+  gap: var(--gap);
+  padding: var(--pad);
+}
+
+.article {
+  display: grid;
+  grid-template-columns: minmax(80px, 38%) 1fr;
+  gap: var(--gap);
+  align-items: center;
+}
+
+.article-img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+  border: var(--border);
+  border-radius: var(--radius);
+}
+
+.site-footer {
+  background: var(--footer);
+  border-top: var(--border);
+  padding: 0.75rem var(--pad) 1rem;
+}
+
+.slider {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    "title title title"
+    "prev  track next";
+  align-items: center;
+  gap: 0.5rem var(--gap);
+}
+
+.slider-title { grid-area: title; margin: 0; text-align: center; font-size: 1rem; }
+
+.slider-btn {
+  background: none;
+  border: 0;
+  color: var(--text);
+  font-size: 2.5rem;
+  line-height: 1;
+  padding: 0 0.5rem;
+  cursor: pointer;
+}
+.slider-btn[data-dir="-1"] { grid-area: prev; }
+.slider-btn[data-dir="1"]  { grid-area: next; }
+
+.slider-track {
+  grid-area: track;
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.slider-track::-webkit-scrollbar { display: none; }
+
+.slide {
+  flex: 0 0 100%;                 /* 1 slide on mobile (We're still doing this for mobile, remember?) */
+  scroll-snap-align: start;
+  padding: 0 1rem;
+}
+
+/* Honestly, I ripped this four fields from Google's AI search thingy. I was polishing up and didn't felt like figuring it out myself */
+.nav-button {
+  display: inline-block; /* Allows padding and width/height to work properly */
+  padding: 8px 16px;     /* Adds space inside the border (8px top/bottom, 16px left/right) */
+  background-color: white;
+  border: 3px solid black;
+  border-radius: 7px;
+  text-decoration: none; /* Removes the default link underline */
+  color: black;          /* Sets the text color */
+}
+
+
+/* Accesability bs. Saw this little trick online a few days ago: if user requests reduced motion, we get rid of it */
+@media (prefers-reduced-motion: no-preference) {
+  .slider-track { scroll-behavior: smooth; }
+}
+
+/* Whole thing is initially for mobile, this is for small PCs */
+@media (min-width: 768px) {
+  .site-header { padding-block: 1.1rem; }
+  .nav-list { gap: clamp(1.5rem, 4vw, 4rem); }
+
+  .banner .tile { aspect-ratio: 16 / 7; }   /* wide hero tiles */
+
+  .articles { grid-template-columns: 1fr 1fr; }      /* side by side */
+  .article  { grid-template-columns: minmax(120px, 45%) 1fr; }
+
+  .site-footer { padding-block: 1.25rem 1.5rem; }
+  .slide { flex-basis: calc(100% / 3); }             /* 3 slides */
+}
+
+/* And this is for big ones */
+@media (min-width: 1200px) {
+  .articles { grid-template-columns: repeat(2, 1fr); }
+  .slide { flex-basis: calc(100% / 4); } /* 4 slides */
+}
