@@ -23,6 +23,7 @@ body {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;        /* footer sticks to bottom */
+  overflow-x: clip;            /* last-resort guard, shouldn't be needed anymore */
   background: var(--lower_main);
   color: var(--text);
   font-family: system-ui, sans-serif;
@@ -37,16 +38,41 @@ a:focus-visible, button:focus-visible, .slider-track:focus-visible {
 
 .site-header {
   display: flex;
+  flex-wrap: wrap;                 /* was missing - this is the phone killer */
   align-items: center;
   justify-content: space-between;
-  gap: var(--gap);
-  padding: 0.75rem var(--pad);
+  gap: 0.5rem var(--gap);
+  padding: 0.5rem var(--pad);
   background: var(--header);
   border-bottom: var(--border);
 }
 
-.nav-list { display: flex; align-items: center; gap: var(--gap); }
-.nav-list a { display: block; padding: 0.6rem 0.25rem; }
+.site-header > a { flex: 0 0 auto; line-height: 1; }
+
+.nav-list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;                 /* was missing */
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.25rem, 1.5vw, 1.25rem);
+}
+
+.nav-list a { display: block; padding: 0.15rem; }
+
+/* Honestly, I ripped this four fields from Google's AI search thingy. I was polishing up and didn't felt like figuring it out myself */
+.nav-button {
+  display: inline-block;
+  padding: clamp(4px, 1.2vw, 8px) clamp(8px, 2.5vw, 16px);
+  font-size: clamp(0.8rem, 0.7rem + 0.8vw, 1rem);
+  line-height: 1.2;
+  white-space: nowrap;
+  background-color: white;
+  border: clamp(2px, 0.4vw, 3px) solid black;
+  border-radius: 7px;
+  text-decoration: none;
+  color: black;
+}
 
 main {
   flex: 1;                        /* nom-nom the leftover height */
@@ -54,17 +80,23 @@ main {
   flex-direction: column;
 }
 
+/* phones: swipeable strip instead of three 121px squares */
 .banner {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  display: flex;
   gap: var(--gap);
   padding: var(--pad);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
   background: var(--top_main);
   border-bottom: var(--border);
 }
 
 .tile {
-  aspect-ratio: 1;
+  flex: 0 0 80%;
+  aspect-ratio: 16 / 10;
+  scroll-snap-align: center;
   border: var(--border);
   border-radius: var(--radius);
 }
@@ -80,10 +112,12 @@ main {
 
 .article {
   display: grid;
-  grid-template-columns: minmax(80px, 38%) 1fr;
+  grid-template-columns: minmax(88px, 36%) minmax(0, 1fr);
   gap: var(--gap);
   align-items: center;
 }
+
+.article > div { min-width: 0; }   /* lets text wrap instead of pushing the grid */
 
 .article-img {
   width: 100%;
@@ -102,12 +136,12 @@ main {
 
 .slider {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;  /* minmax(0,1fr) so the track can shrink */
   grid-template-areas:
     "title title title"
     "prev  track next";
   align-items: center;
-  gap: 0.5rem var(--gap);
+  gap: 0.25rem var(--gap);
 }
 
 .slider-title { grid-area: title; margin: 0; text-align: center; font-size: 1rem; }
@@ -116,9 +150,11 @@ main {
   background: none;
   border: 0;
   color: var(--text);
-  font-size: 2.5rem;
+  font-size: clamp(2rem, 4vw, 2.5rem);
   line-height: 1;
-  padding: 0 0.5rem;
+  padding: 0.25rem 0.5rem;
+  min-width: 44px;                 /* proper touch target */
+  min-height: 44px;
   cursor: pointer;
 }
 .slider-btn[data-dir="-1"] { grid-area: prev; }
@@ -128,6 +164,7 @@ main {
   grid-area: track;
   display: flex;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
 }
@@ -136,42 +173,37 @@ main {
 .slide {
   flex: 0 0 100%;                 /* 1 slide on mobile (We're still doing this for mobile, remember?) */
   scroll-snap-align: start;
-  padding: 0 1rem;
+  padding: 0.5rem 1rem;
 }
 
-/* Honestly, I ripped this four fields from Google's AI search thingy. I was polishing up and didn't felt like figuring it out myself */
-.nav-button {
-  display: inline-block; /* Allows padding and width/height to work properly */
-  padding: 8px 16px;     /* Adds space inside the border (8px top/bottom, 16px left/right) */
-  background-color: white;
-  border: 3px solid black;
-  border-radius: 7px;
-  text-decoration: none; /* Removes the default link underline */
-  color: black;          /* Sets the text color */
-}
-
-
-/* Accesability bs. Saw this little trick online a few days ago: if user requests reduced motion, we get rid of it */
 @media (prefers-reduced-motion: no-preference) {
   .slider-track { scroll-behavior: smooth; }
 }
 
-/* Whole thing is initially for mobile, this is for small PCs */
 @media (min-width: 768px) {
-  .site-header { padding-block: 1.1rem; }
-  .nav-list { gap: clamp(1.5rem, 4vw, 4rem); }
+  .site-header { padding-block: 0.9rem; }
+  .nav-list { gap: clamp(1rem, 3vw, 2.5rem); }
 
-  .banner .tile { aspect-ratio: 16 / 7; }   /* wide hero tiles */
+  .banner {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+  .tile { aspect-ratio: 16 / 7; scroll-snap-align: none; }
 
-  .articles { grid-template-columns: 1fr 1fr; }      /* side by side */
-  .article  { grid-template-columns: minmax(120px, 45%) 1fr; }
+  .article { grid-template-columns: minmax(140px, 42%) minmax(0, 1fr); }
 
-  .site-footer { padding-block: 1.25rem 1.5rem; }
-  .slide { flex-basis: calc(100% / 3); }             /* 3 slides */
+  .site-footer { padding-block: 1rem 1.25rem; }
+  .slide { flex-basis: calc(100% / 3); }
 }
 
-/* And this is for big ones */
+/* two-column articles only once there's really room - fixes 768/1032 tablets */
+@media (min-width: 1000px) {
+  .articles { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 1fr; }
+}
+
+/* big desktop */
 @media (min-width: 1200px) {
-  .articles { grid-template-columns: repeat(2, 1fr); }
-  .slide { flex-basis: calc(100% / 4); } /* 4 slides */
+  .slide { flex-basis: calc(100% / 4); }
 }
