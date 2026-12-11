@@ -58,8 +58,6 @@ a:focus-visible, button:focus-visible, .slider-track:focus-visible {
   gap: clamp(0.25rem, 1.5vw, 1.25rem);
 }
 
-.nav-list a { display: block; padding: 0.15rem; }
-
 /* Honestly, I ripped this four fields from Google's AI search thingy. I was polishing up and didn't felt like figuring it out myself */
 .nav-button {
   display: inline-block;
